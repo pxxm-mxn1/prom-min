@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Guitar Master E-Learning Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ================= ดีไซน์ Glassmorphism & โทนสี ================= */
+        :root {
+            --bg-light: #f3e8ff; 
+            --bg-dark: #e9d5ff;
+            --glass-bg: rgba(255, 255, 255, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.7);
+            --text-main: #4c1d95;
+            --text-light: #6b21a8;
+            --accent: #9333ea;
+            --accent-hover: #7e22ce;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --warning: #d97706;
+        }
+
+        body {
+            margin: 0; font-family: 'Prompt', sans-serif;
+            background: linear-gradient(135deg, var(--bg-light), var(--bg-dark));
+            background-attachment: fixed; color: var(--text-main); line-height: 1.6;
+        }
+
+        /* Glass Container */
+        .glass-panel {
+            background: var(--glass-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border); border-radius: 24px;
+            box-shadow: 0 10px 40px 0 rgba(147, 51, 234, 0.1);
+            padding: 2.5rem; margin: 2rem auto; max-width: 1200px;
+        }
+
+        h1, h2, h3, h4 { color: var(--text-main); margin-top: 0; }
+        hr { border: 0; border-top: 1px solid rgba(147, 51, 234, 0.2); margin: 20px 0; }
+
+        /* Navigation */
+        nav {
+            display: flex; justify-content: center; gap: 1rem; padding: 1rem;
+            background: rgba(255, 255, 255, 0.3); backdrop-filter: blur(12px);
+            position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.05); flex-wrap: wrap;
+        }
+
+        button {
+            background: rgba(255, 255, 255, 0.6); border: 1px solid var(--glass-border);
+            padding: 10px 24px; border-radius: 30px; color: var(--text-main);
+            font-family: 'Prompt', sans-serif; font-weight: 600; cursor: pointer; transition: all 0.3s ease;
+        }
+
+        button:hover, button.active {
+            background: var(--accent); color: white;
+            box-shadow: 0 4px 15px rgba(147, 51, 234, 0.3); border-color: var(--accent);
+        }
+
+        .cta-btn { font-size: 1.2rem; padding: 15px 40px; background: var(--accent); color: white; }
+
+        /* SPA Layout */
+        .page-section { display: none; animation: fadeIn 0.4s ease-out; }
+        .page-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Content Layout & Media Placeholder */
+        .content-layout { display: flex; gap: 30px; flex-wrap: wrap; }
+        .sidebar { flex: 1; min-width: 260px; display: flex; flex-direction: column; gap: 10px; }
+        .main-content { 
+            flex: 3; min-width: 320px; background: rgba(255,255,255,0.65); 
+            padding: 40px; border-radius: 20px; border: 1px solid var(--glass-border); 
+        }
+        .lesson-btn { text-align: left; width: 100%; border-radius: 12px; font-size: 1rem; }
+        
+        /* สไตล์สำหรับกล่องใส่รูปภาพ/วิดีโอ */
+        .media-placeholder {
+            width: 100%; min-height: 250px; background: rgba(147, 51, 234, 0.05);
+            border: 2px dashed var(--accent); border-radius: 16px;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            color: var(--accent); font-weight: bold; margin: 25px 0; text-align: center; padding: 20px;
+            box-sizing: border-box; transition: all 0.3s;
+        }
+        .media-placeholder:hover { background: rgba(147, 51, 234, 0.1); }
+        .media-placeholder span { font-size: 0.9rem; font-weight: normal; margin-top: 10px; opacity: 0.8; font-family: monospace; background: rgba(255,255,255,0.5); padding: 5px 10px; border-radius: 5px;}
+        .media-placeholder img, .media-placeholder iframe { max-width: 100%; border-radius: 12px; }
+
+        /* Fretboard CSS */
+        .fretboard-container {
+            display: flex; height: 500px; 
+            width: 180px; background: #5c3a21;
+            border-radius: 8px 8px 0 0; 
+            position: relative; margin: 20px auto; 
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+        }
+        .nut { position: absolute; top: 0; width: 100%; height: 12px; background: #e2e8f0;
+            border-bottom: 2px solid #333;}
+        .string { position: absolute; height: 100%; background: #cbd5e1; transform: translateX(-50%); box-shadow: 2px 0 3px rgba(0,0,0,0.5);}
+        .string-6 { left: 10%; width: 4.5px; background: #94a3b8;} .string-5 { left: 26%; width: 3.5px; background: #94a3b8;}
+        .string-4 { left: 42%; width: 2.5px; background: #94a3b8;} .string-3 { left: 58%; width: 2px; }
+        .string-2 { left: 74%; width: 1.5px; } .string-1 { left: 90%; width: 1px; }
+        .fret { position: absolute; width: 100%; height: 3px; background: #cbd5e1; box-shadow: 0 1px 1px rgba(0,0,0,0.5);}
+        .fret-number { position: absolute; left: -25px; font-weight: bold; color: var(--text-main); font-size: 0.9rem;}
+        .dot { 
+            position: absolute; width: 26px; height: 26px; background: var(--success); 
+            border-radius: 50%; border: 2px solid white; display: none; 
+            transform: translate(-50%, -50%); cursor: pointer; color: white;
+            font-size: 11px; font-weight: bold; text-align: center; line-height: 22px; z-index: 10;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+
+            position: absolute; width: 22px; height: 22px; background: var(--accent); 
+            border-radius: 50%; border: 2px solid white; display: none; 
+            transform: translate(-50%, -50%); cursor: pointer; color: white;
+            font-size: 10px; text-align: center; line-height: 18px; z-index: 10;
+        }
+
+        /* Select Form */
+        .glass-select {
+            background: rgba(255, 255, 255, 0.8); border: 1px solid var(--glass-border);
+            padding: 12px 20px; border-radius: 12px; font-family: 'Prompt', sans-serif;
+            font-size: 1.1rem; color: var(--text-main); outline: none; cursor: pointer;
+        }
+
+        /* Chromatic Tuner CSS (Highly Visible) */
+        .tuner-ui {
+            background: white; border-radius: 24px; padding: 40px 20px; max-width: 600px; margin: 30px auto;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1); position: relative; text-align: center;
+        }
+        .tuner-gauge-container {
+            width: 100%; max-width: 450px; height: 220px; margin: 0 auto; position: relative; overflow: hidden;
+        }
+        .tuner-arc {
+            position: absolute; width: 100%; height: 200%; border-radius: 50%;
+            border: 20px solid #f1f5f9; top: 0; left: 0; box-sizing: border-box;
+        }
+        /* Color zones on the arc */
+        .tuner-arc-safe {
+            position: absolute; width: 100%; height: 200%; border-radius: 50%;
+            border: 20px solid transparent; border-top-color: rgba(22, 163, 74, 0.2); 
+            top: 0; left: 0; box-sizing: border-box; transform: rotate(0deg); clip-path: polygon(45% 0, 55% 0, 50% 50%);
+        }
+        .tuner-ticks { position: absolute; top: 10px; width: 100%; display: flex; justify-content: space-between; padding: 0 40px; box-sizing: border-box; font-weight: bold; color: #94a3b8;}
+        
+        #tuner-needle {
+            position: absolute; bottom: -10px; left: 50%; width: 8px; height: 210px; 
+            background: #cbd5e1; transform-origin: bottom center; 
+            transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s;
+            margin-left: -4px; border-radius: 4px 4px 0 0; z-index: 10; box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .tuner-center-dot {
+            position: absolute; bottom: -15px; left: 50%; width: 30px; height: 30px; 
+            background: var(--text-main); border-radius: 50%; transform: translateX(-50%); z-index: 11;
+        }
+
+        .note-display-wrapper { margin-top: -20px; position: relative; z-index: 20; }
+        #detected-note { font-size: 6rem; margin: 0; color: var(--text-main); font-weight: 700; line-height: 1; text-shadow: 2px 2px 4px rgba(0,0,0,0.05); }
+        #detected-octave { font-size: 2.5rem; color: var(--text-light); vertical-align: super; }
+        #cents-display { font-size: 1.5rem; font-weight: bold; background: #f1f5f9; padding: 5px 20px; border-radius: 20px; display: inline-block; margin-top: 10px; }
+        #tuner-instruction { font-size: 1.3rem; font-weight: bold; margin-top: 15px; min-height: 30px; }
+
+        /* Staff Game CSS */
+        .staff-container { position: relative; width: 100%; max-width: 400px; height: 120px; margin: 40px auto; background: white; padding: 20px; border-radius: 10px; }
+        .staff-line { position: absolute; width: 100%; height: 2px; background: black; left: 0; }
+        #game-note-head { position: absolute; width: 24px; height: 16px; background: black; border-radius: 50%; left: 50%; transform: translateX(-50%) rotate(-15deg); transition: top 0.3s; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <button onclick="navigate('home')" class="active" id="nav-home">หน้าแรก</button>
+        <button onclick="navigate('lessons')" id="nav-lessons">เนื้อหาบทเรียน</button>
+        <button onclick="navigate('interactive')" id="nav-interactive">Smart Fretboard</button>
+    
+        <button onclick="navigate('game')" id="nav-game">เกมทายโน้ต</button>
+    </nav>
+
+    <div id="home" class="page-section active glass-panel" style="text-align: center;">
+        <h1 style="font-size: 2.8rem; margin-bottom: 10px;">ก้าวแรกสู่การเป็นนักดนตรีตัวจริง</h1>
+        <p style="font-size: 1.2rem; color: var(--text-light); margin-bottom: 30px;">เรียนรู้กีตาร์ตั้งแต่ระดับพื้นฐานจนถึงระดับโปร ด้วยหลักสูตรที่เข้าใจง่าย พร้อมเครื่องมือ Interactive สุดล้ำ</p>
+        
+        <div class="media-placeholder" style="max-width: 800px; margin: 0 auto 40px auto; min-height: 300px;">
+            📸 [ แนะนำให้ใส่ภาพแบนเนอร์สวยๆ หรือวิดีโอแนะนำเว็บไซต์ตรงนี้ ]<br>
+            <span>&lt;img src="URL_ของภาพ" width="100%" alt="แบนเนอร์"&gt;</span>
+        </div>
+        <img src="" alt="">
+
+        <button class="cta-btn" onclick="navigate('lessons')">เริ่มบทเรียนแรกคลิกที่นี่!</button>
+    </div>
+
+    <div id="lessons" class="page-section glass-panel">
+        <h2 style="text-align: center; font-size: 2rem;">คลังความรู้กีตาร์ (Curriculum)</h2>
+        <div class="content-layout">
+            <div class="sidebar">
+                <button class="lesson-btn active" onclick="showLesson('history')">1. ประวัติและชนิดของกีตาร์</button>
+                <button class="lesson-btn" onclick="showLesson('anatomy')">2. ส่วนประกอบของกีตาร์</button>
+                <button class="lesson-btn" onclick="showLesson('restring')">3. การเปลี่ยนสายและดูแลรักษา</button>
+                <button class="lesson-btn" onclick="showLesson('notation')">4. ทฤษฎีบรรทัด 5 เส้นเบื้องต้น</button>
+                <hr>
+                <button class="lesson-btn" onclick="showLesson('phase1')">Phase 1: The Quick Wins (เริ่มเล่น)</button>
+                <button class="lesson-btn" onclick="showLesson('phase2')">Phase 2: ตีคอร์ดเพลงแรกของฉัน</button>
+                <button class="lesson-btn" onclick="showLesson('phase3')">Phase 3: สเกลและทฤษฎี</button>
+                <button class="lesson-btn" onclick="showLesson('phase4')">Phase 4: เทคนิคระดับสูง</button>
+            </div>
+            <div id="lesson-content" class="main-content">
+                </div>
+        </div>
+    </div>
+
+    <div id="interactive" class="page-section glass-panel">
+        <h2 style="text-align: center;">ห้องเรียน Interactive (Smart Fretboard)</h2>
+        <div class="content-layout">
+            <div style="flex: 2;">
+                <h3>วิดีโอประกอบการสอนจำลองคอร์ด</h3>
+                
+                <div class="media-placeholder" style="min-height: 315px; background: rgba(0,0,0,0.8); border-color: #555;">
+                    <br>
+                    <span style="background: #333; color: white;">&lt; <video width="100%" controls src="vdo/794242992.989408.mp4"> </video>
+                    </iframe></span>&gt;</span>
+
+                </div>
+                
+                <h3 style="margin-top: 30px;">ค้นหาคอร์ดและฟังเสียง</h3>
+                <p>เลือกคีย์ (Root Note) และประเภทของคอร์ด (Chord Quality) เพื่อดูตำแหน่งการวางนิ้วที่ถูกต้องบนคอกีตาร์</p>
+                <div class="chord-form-container" style="display: flex; gap: 15px; flex-wrap: wrap;">
+                    <select id="root-note" class="glass-select">
+                        <option value="C">C</option>
+                        <option value="D">D</option>
+                        
+                        <option value="E">E</option>
+                        <option value="F">F</option>
+                        
+                        <option value="G">G</option>
+                        
+                        <option value="A">A</option>
+                                                
+                        
+                    </select>
+                    <select id="chord-type" class="glass-select">
+                        <option value="Major">Major (เมเจอร์)</option>
+                        <option value="m">Minor (ไมเนอร์)</option>
+                        
+                    </select>
+                    <button class="cta-btn" style="padding: 10px 30px;" onclick="processChordForm()">แสดงผลบนคอกีตาร์</button>
+                </div>
+            </div>
+            
+            <div style="flex: 1; text-align: center; display: flex; flex-direction: column; align-items: center; background: white; padding: 20px; border-radius: 16px;">
+                <h3 id="current-chord-display" style="color: var(--accent); margin-top: 0;">คอร์ด: C Major</h3>
+                <div class="fretboard-container" id="fretboard">
+                    <div class="nut"></div>
+                    <div class="string string-6"></div>
+                    <div class="string string-5"></div>
+                    <div class="string string-4"></div>
+                    <div class="string string-3"></div>
+                    <div class="string string-2"></div>
+                    <div class="string string-1"></div>
+
+                    <div class="fret" style="top: 20%;"></div>
+                    <div class="fret-number" style="top: calc(10% - 10px);"></div>
+
+                    <div class="fret" style="top: 40%;"></div>
+                    <div class="fret-number" style="top: calc(30% - 10px);"></div>
+
+                    <div class="fret" style="top: 60%;"></div>
+                    <div class="fret-number" style="top: calc(50% - 10px);"></div>
+
+                    <div class="fret" style="top: 80%;"></div>
+                    <div class="fret-number" style="top: calc(70% - 10px);"></div>
+
+                    <div class="fret" style="top: 100%;"></div>
+                    <div class="fret-number" style="top: calc(90% - 10px);"></div>
+                                     
+
+
+                </div>
+                <p style="font-size: 0.8rem; color: gray;">*คลิกที่จุดสีเขียวเพื่อดูตำแหน่งโน้ต</p>
+            </div>
+        </div>
+    </div>
+
+    
+    <div id="game" class="page-section glass-panel" style="text-align: center;">
+        <h2>เกมทดสอบหูและตา: ทายโน้ตบนบรรทัด 5 เส้น</h2>
+        <p>ฝึกจำตำแหน่งโน้ตบนบรรทัด 5 เส้นและแยกแยะเสียง</p>
+        <div class="staff-container" id="staff-display">
+            <div class="staff-line" style="top: 19px;"></div>
+            <div class="staff-line" style="top: 36px;"></div>
+            <div class="staff-line" style="top: 56px;"></div>
+            <div class="staff-line" style="top: 77px;"></div>
+            <div class="staff-line" style="top: 97px;"></div>
+            
+            <div id="game-note-head"></div>
+        </div>
+        <h3 id="game-question">โน้ตในภาพ และเสียงที่ได้ยิน คือโน้ตอะไร?</h3>
+        <div id="game-options" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 600px; margin: 0 auto;"></div>
+        <div id="game-feedback" style="font-size: 1.5rem; font-weight: bold; margin-top: 20px; min-height: 40px;"></div>
+        <button onclick="startNewGameRound()" class="cta-btn" style="margin-top:20px; animation:none;">เล่นข้อต่อไป</button>
+    </div>
+   
+    <script>
+        // --- 1. SPA Navigation ---
+        function navigate(sectionId) {
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            document.getElementById('nav-' + sectionId).classList.add('active');
+            
+            if(sectionId !== 'tuner') stopTuner();
+            
+            if(sectionId === 'interactive' && !document.querySelector('.fret')) {
+                initFretboard();
+                setTimeout(() => showChordOnBoard('CMajor', 'C Major'), 100);
+            }
+        }
+
+        
+        
+        // --- 2. Expanded Content Database (Rich Text & Image/Video Placeholders) ---
+        
+        const lessonsData = {
+        
+            'history': `
+                <h2>1. ประวัติความเป็นมาและชนิดของกีตาร์</h2>
+                <p>กีตาร์เป็นเครื่องดนตรีที่มีวิวัฒนาการมายาวนานหลายศตวรรษ จากเครื่องสายโบราณอย่าง "ลูท" (Lute) ในยุคเรเนสซองส์ จนพัฒนามาเป็น 3 ประเภทหลักในปัจจุบันที่ตอบโจทย์แนวเพลงที่แตกต่างกัน:</p>
+                
+                <h3>🎸 กีตาร์คลาสสิค (Classical Guitar)</h3>
+                <p>ต้นกำเนิดจากประเทศสเปน ใช้ <b>สายไนลอน</b> ให้เสียงที่นุ่มนวล หวาน ลึก คอกีตาร์จะแบนและกว้าง เหมาะสำหรับการเล่นแบบ Fingerstyle (เกานิ้ว) และดนตรีคลาสสิค</p>
+                <img width="500" height="900" src="img/639861995_2045556929342658_4912234444448436862_n.jpg" alt="">
+                
+                </div>
+
+                <h3>🎸 กีตาร์โปร่ง (Acoustic Guitar)</h3>
+                <p>พัฒนาต่อยอดในอเมริกาเพื่อให้เสียงดังสู้เครื่องดนตรีอื่นในวงแบนด์ได้ ใช้ <b>สายเหล็ก</b> โครงสร้างภายใน (Bracing) แข็งแรง ทรงที่นิยมที่สุดคือ Dreadnought เหมาะกับการตีคอร์ดร้องเพลงที่สุด</p>
+               <img width="500" height="900" src="img/641326840_1637433617686529_2967829474681832154_n.jpg" alt="">
+<br>
+                </div>
+
+                <h3>🎸 กีตาร์ไฟฟ้า (Electric Guitar)</h3>
+                <p>กำเนิดขึ้นเพื่อแก้ปัญหาเสียงหอน (Feedback) เมื่อต้องขยายเสียงให้ดังมากๆ ลำตัวมักเป็นไม้ตัน (Solid-body) ใช้ <b>Magnetic Pickups</b> แปลงความสั่นเป็นไฟฟ้า ทำให้เล่นร่วมกับเอฟเฟกต์กีตาร์ได้อย่างไร้ขีดจำกัด</p>
+                <img width="500" height="900" src="img/644104801_1897561627554276_2011604179314574140_n.jpg" alt="">
+                </div>
+            `,
+            'anatomy': `
+                <h2>2. ส่วนประกอบของกีตาร์ (Anatomy of Guitar)</h2>
+                <p>ไม่ว่าจะเป็นกีตาร์คลาสสิค โปร่ง หรือไฟฟ้า โครงสร้างหลักจะถูกแบ่งออกเป็น 3 ส่วนคล้ายกับร่างกายมนุษย์:</p>
+                
+                <div class="" style="min-height: 100px;">
+                    <img width="250" height="450" src="img/010223d4-3412-493e-9b65-87a839048acb.jfif" alt=""> 
+                    <img width="250" height="450" src="img/88659b13-fe64-433d-b7b0-23459a1b13a1.jfif" alt=""> 
+                    <img width="250" height="450" src="img/c8485136-c058-438d-b658-a74d5ba051a7.jfif" alt="">
+                </div>
+
+                <ul>
+                    <li><b>ส่วนหัว (Headstock):</b> เป็นที่อยู่ของ <b>ลูกบิด (Tuning Pegs)</b> ใช้ปรับความตึงสายเพื่อตั้งเสียง และมี <b>นัท (Nut)</b> เป็นจุดเริ่มต้นของความยาวสเกลเสียง</li>
+                    <li><b>ส่วนคอ (Neck):</b> ด้านหน้าปะทับด้วยแผ่นไม้ <b>ฟิ งเกอร์บอร์ด (Fretboard)</b> และมีเส้นเหล็กฝังขวางเรียกว่า <b>เฟรต (Frets)</b> ทำหน้าที่แบ่งเสียงทีละครึ่งเสียง ภายในคอมักมีก้านเหล็ก (Truss Rod) ฝังอยู่เพื่อปรับความโค้งแอ่นของคอ</li>
+                    <li><b>ส่วนลำตัว (Body):</b> แหล่งกำเนิดความกังวาน (สำหรับกีตาร์โปร่ง) มี <b>โพรงเสียง (Soundhole)</b> เพื่อปล่อยเสียงออกมา และมี <b>บริดจ์ (Bridge)</b> สำหรับยึดปลายสายอีกด้านเข้ากับลำตัวไม้</li>
+                </ul>
+            `,
+            'restring': `
+                <h2>3. การเปลี่ยนสายและดูแลรักษา (Restringing & Maintenance)</h2>
+                <p>การเปลี่ยนสายกีตาร์เป็นสกิลพื้นฐานที่มือกีตาร์ทุกคน "ต้องทำเป็น" สายที่เก่าจะเป็นสนิม เสียงบอด ขาดง่าย และทำให้บาดเจ็บได้</p>
+                
+                <div class="media-placeholder" style="min-height: 300px;">
+                    🎥 [ วิดีโอสอนการเปลี่ยนสายกีตาร์โปร่งอย่างถูกวิธี ]<br>
+                    <span>&lt;iframe src="youtube_link"&gt;&lt;/iframe&gt;</span>
+                </div>
+
+                <h3>ขั้นตอนการเปลี่ยนสายกีตาร์โปร่งแบบกระชับ:</h3>
+                <ol>
+                    <li><b>คลายสายเก่า:</b> หมุนลูกบิดให้สายหย่อนจนสุดก่อนใช้คีมตัด (ห้ามตัดตอนสายตึงเด็ดขาด ป้องกันคอกีตาร์สะบัด)</li>
+                    <li><b>ทำความสะอาด:</b> ดึงหมุด (Bridge Pin) ออก ถอดสายทิ้ง ใช้น้ำยาทำความสะอาด (Lemon Oil) เช็ดฟิงเกอร์บอร์ดไม่ให้ไม้แห้งแตก</li>
+                    <li><b>ใส่สายใหม่:</b> ยึดปลายสายด้านที่มีห่วงโลหะ (Ball-end) ลงในรู Bridge กดหมุดทับให้แน่น</li>
+                    <li><b>ร้อยลูกบิด:</b> ลากสายมาที่ลูกบิด เผื่อความยาวไว้ประมาณ 1.5 - 2 ลูกบิด เพื่อให้สายพันแกนเหล็กได้ประมาณ 3-4 รอบกำลังดี หมุนให้ตึงและตัดปลายสายส่วนเกินทิ้ง</li>
+                </ol>
+                <div class="media-placeholder" style="min-height: 200px;">
+                    📸 
+
+[Image of acoustic guitar bridge and string pegs]
+<br>
+                </div>
+            `,
+            'notation': `
+                <h2>4. ทฤษฎีบรรทัด 5 เส้นเบื้องต้น (Standard Notation)</h2>
+                <p>แม้ว่ามือกีตาร์นิยมใช้ Tablature เพราะอ่านง่ายกว่า แต่การรู้ "บรรทัด 5 เส้น" คือกุญแจสำคัญที่ทำให้คุณสื่อสารกับนักดนตรีเครื่องอื่นๆ ได้ทั่วโลก</p>
+                
+                <div class="media-placeholder" style="min-height: 250px;">
+                    📸 <br>
+                    <span>&lt;img src="staff_notation.jpg"&gt;</span>
+                </div>
+
+                <h3>โครงสร้างและกุญแจซอล</h3>
+                <p>ประกอบด้วยเส้นตรง 5 เส้น และช่องว่าง 4 ช่อง กีตาร์ใช้ <b>กุญแจซอล (Treble Clef)</b> เป็นตัวกำหนดค่า หัวของกุญแจซอลจะม้วนทับเส้นที่ 2 บังคับให้โน้ตบนเส้นนั้นคือ G (ซอล)</p>
+                
+                <h3>หลักการจำตำแหน่งโน้ตแบบง่ายๆ</h3>
+                <ul>
+                    <li><b>โน้ตที่คาบบนเส้น (จากล่างขึ้นบน):</b> E - G - B - D - F (สูตรจำ: Every Good Boy Does Fine)</li>
+                    <li><b>โน้ตที่อยู่ในช่อง (จากล่างขึ้นบน):</b> F - A - C - E (สูตรจำ: ตรงกับคำว่า FACE หรือใบหน้า)</li>
+                </ul>
+            `,
+            'phase1': `
+                <h2>Phase 1: The Quick Wins (สัมผัสแรกที่สนุกสนาน)</h2>
+                <p>เป้าหมายแรกคือการทำให้คุณคุ้นชินกับการจับกีตาร์ วางมือให้ถูกต้อง และเริ่มจับคอร์ดพื้นฐานได้โดยที่เสียงไม่บอด</p>
+                
+                <div class="media-placeholder">
+                    🎥 [ วิดีโอสอนการวางมือซ้ายและการจับคอร์ด Em, Am ]
+                </div>
+                
+                <ul>
+                    <li><b>การวางมือซ้าย:</b> นิ้วโป้งประคองกึ่งกลางหลังคอกีตาร์ นิ้วที่กดสายต้องตั้งฉาก (ใช้ปลายนิ้วกด) โค้งเป็นรูปตัว C เพื่อไม่ให้ท้องนิ้วไปโดนสายเส้นอื่นจนเสียงบอด</li>
+                    <li><b>คอร์ดเปิด (Open Chords):</b> เริ่มจากคอร์ดที่ง่ายที่สุดอย่าง Em (อีไมเนอร์) ที่ใช้การกดเพียง 2 นิ้ว! จากนั้นค่อยๆ ขยับไป Am, C, G และ D</li>
+                </ul>
+            `,
+            'phase2': `
+                <h2>Phase 2: ตีคอร์ดเพลงแรกของฉัน</h2>
+                <p>เมื่อจำคอร์ดได้แล้ว ขั้นต่อไปคือการเชื่อมคอร์ดเข้าด้วยกันด้วยจังหวะการตีคอร์ด (Strumming Pattern)</p>
+                
+                <div class="media-placeholder">
+                    🎥 [ วิดีโอสอนตีคอร์ด จังหวะ ลง-ลง-ขึ้น-ขึ้น-ลง ]
+                </div>
+                
+                <p><b>เคล็ดลับการตีคอร์ด:</b> ใช้การสะบัดจาก "ข้อมือ" เป็นหลัก ไม่เกร็งและไม่สวิงทั้งท่อนแขน การจับปิ๊กให้หลวมนิดๆ จะช่วยให้เสียงพริ้วไหวขึ้น</p>
+                <div style="background: #fffbeb; padding: 15px; border-left: 5px solid #fbbf24; border-radius: 5px; margin-top: 15px;">
+                    <h4 style="margin-top:0; color: #b45309;">⚠️ อาการเจ็บนิ้วคือเรื่องปกติ!</h4>
+                    <p>ในช่วง 1-2 สัปดาห์แรก ปลายนิ้วจะเจ็บมาก นี่คือกระบวนการที่ร่างกายกำลังสร้าง "หนังด้าน" (Callus) ขึ้นมาปกป้อง ขอเพียงอดทนซ้อมวันละ 15 นาที เมื่อหนังด้านฟอร์มตัวสมบูรณ์ คุณจะไม่เจ็บปลายนิ้วอีกเลยตลอดชีวิตการเล่นกีตาร์!</p>
+                </div>
+            `,
+            'phase3': `
+                <h2>Phase 3: โลกของสเกลและทฤษฎี</h2>
+                <p>ถึงเวลาทำความเข้าใจว่าสิ่งที่เราเล่นอยู่คืออะไร การรู้สเกลจะช่วยให้คุณแกะเพลงและโซโล่ (Improvise) ได้</p>
+                
+                <div class="media-placeholder" style="min-height: 250px;">
+                    📸 
+                </div>
+                
+                <p><b>C Major Scale (สเกล ซี เมเจอร์):</b> ประกอบด้วยโน้ต C - D - E - F - G - A - B (ไม่มี # หรือ b) ลองฝึกไล่สเกลนี้ตั้งแต่สาย 5 เฟรตที่ 3 ไปจนถึงสาย 1 เฟรตที่ 0 (สายเปล่า) สลับกับการใช้ปิ๊กดีด ขึ้น-ลง (Alternate Picking) เพื่อฝึกความสัมพันธ์ของมือซ้ายและขวา</p>
+            `,
+            'phase4': `
+                <h2>Phase 4: ยกระดับเทคนิค (Leveling Up)</h2>
+                <p>ก้าวผ่านกำแพงที่ใหญ่ที่สุดของมือใหม่ นั่นคือ "คอร์ดทาบ" (Barre Chords) และเริ่มใส่สีสันลงในบทเพลง</p>
+                
+                <div class="media-placeholder">
+                    🎥 [ วิดีโอสอนเทคนิคทาบคอร์ด F และ Bm ให้เสียงใส ไม่เมื่อยมือ ]
+                </div>
+                
+                <p><b>ความลับของคอร์ดทาบ:</b> อย่าใช้เพียง "แรงบีบ" จากกล้ามเนื้อมือ เพราะจะทำให้เมื่อยล้าเร็วมาก ให้ใช้หลักการ <b>"ดึงข้อศอกเข้าหาลำตัว"</b> เพื่อสร้างแรงกด (Leverage) ลงบนฟิงเกอร์บอร์ด</p>
+                <p><b>เทคนิคการสร้างสำเนียง:</b> ลองผสมผสานการ Hammer-on (เคาะนิ้วลงไปสร้างเสียง), Pull-off (เกี่ยวสายปล่อยนิ้ว), และ Slide (รูดนิ้ว) เข้าไปในการตีคอร์ดปกติ จะทำให้เพลงดูมีความเป็นมืออาชีพขึ้นทันที</p>
+            `
+        };
+
+        function showLesson(id) {
+            document.querySelectorAll('.lesson-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('lesson-content').innerHTML = lessonsData[id] || '<p>เนื้อหากำลังปรับปรุง...</p>';
+        }
+        // โหลดเนื้อหาแรก
+        document.getElementById('lesson-content').innerHTML = lessonsData['history'];
+
+        // --- 3. FRETBOARD LOGIC ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playTone(freq, type = 'triangle', duration = 2.0) {
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.8, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + duration);
+        }
+
+        const fretsCount = 5; const fbElement = document.getElementById('fretboard');
+        function initFretboard() {
+            for(let i=1; i<=fretsCount; i++) {
+                let fretDiv = document.createElement('div'); fretDiv.className = 'fret';
+                fretDiv.style.top = (i * 100 / fretsCount) + '%'; 
+                let fretNum = document.createElement('div'); fretNum.className = 'fret-number';
+                fretNum.innerText = i; fretNum.style.top = 'calc(' + (i * 100 / fretsCount - 100/(fretsCount*2)) + '% - 10px)';
+                fbElement.appendChild(fretDiv); fbElement.appendChild(fretNum);
+            }
+        }
+
+        const stringX = { 6: 10, 5: 26, 4: 42, 3: 58, 2: 74, 1: 90 };
+        const openStringFreqs = { 6: 82.41, 5: 110.0, 4: 146.83, 3: 196.0, 2: 246.94, 1: 329.63 };
+        
+        // ฐานข้อมูลคอร์ดตัวอย่าง
+        const chordDb = {
+            
+            
+            'CMajor': [{s:5,f:3,n:'3'}, {s:4,f:2,n:'2'}, {s:3,f:0,n:'G'}, {s:2,f:1,n:'1'}, {s:1,f:0,n:'E'}],
+            'DMajor': [{s:4,f:0,n:'D'}, {s:3,f:2,n:'1'}, {s:2,f:3,n:'3'}, {s:1,f:2,n:'2'}],
+            'EMajor': [{s:6,f:0,n:'E'}, {s:5,f:2,n:'2'}, {s:4,f:2,n:'3'}, {s:3,f:1,n:'1'}, {s:2,f:0,n:'B'}, {s:1,f:0,n:'E'}],
+            'FMajor': [{s:4,f:3,n:'3'}, {s:3,f:2,n:'C'}, {s:2,f:1,n:'1'}],
+            'GMajor': [{s:6,f:3,n:'2'}, {s:5,f:2,n:'1'}, {s:4,f:0,n:'D'}, {s:3,f:0,n:'G'}, {s:2,f:0,n:'B'}, {s:1,f:3,n:'3'}],
+            'AMajor': [{s:5,f:0,n:'A'}, {s:4,f:2,n:'1'}, {s:3,f:2,n:'2'}, {s:2,f:2,n:'3'}, {s:1,f:0,n:'E'}],
+            'Am':     [{s:5,f:0,n:'A'}, {s:4,f:2,n:'2'}, {s:3,f:2,n:'3'}, {s:2,f:1,n:'1'}, {s:1,f:0,n:'E'}],
+            'Em':     [{s:6,f:0,n:'E'}, {s:5,f:2,n:'2'}, {s:4,f:2,n:'3'}, {s:3,f:0,n:'G'}, {s:2,f:0,n:'B'}, {s:1,f:0,n:'E'}],
+            'Dm':     [{s:4,f:0,n:'D'}, {s:3,f:2,n:'2'}, {s:2,f:3,n:'3'}, {s:1,f:1,n:'1'}]
+            
+
+        };
+
+        function processChordForm() {
+            const rootNote = document.getElementById('root-note').value;
+            const chordType = document.getElementById('chord-type').value;
+            const queryChord = rootNote + chordType;
+            let displayName = rootNote + " " + (chordType === 'm' ? 'Minor' : chordType);
+            
+            if(chordDb[queryChord]) {
+                showChordOnBoard(queryChord, displayName);
+            } else {
+                document.getElementById('current-chord-display').innerText = displayName + " (ยังไม่มีในระบบจำลอง)";
+                document.querySelectorAll('.dot').forEach(el => el.remove());
+            }
+        }
+
+        function showChordOnBoard(chordKey, displayName) {
+            document.getElementById('current-chord-display').innerText = 'คอร์ด: ' + displayName;
+            document.querySelectorAll('.dot').forEach(el => el.remove());
+            const notes = chordDb[chordKey]; notes.sort((a,b) => b.s - a.s); 
+            
+            notes.forEach((noteData, index) => {
+                let freq = openStringFreqs[noteData.s] * Math.pow(2, noteData.f/12);
+                if(noteData.f > 0 && noteData.f <= fretsCount) {
+                    let dot = document.createElement('div'); dot.className = 'dot'; dot.style.display = 'block';
+                    dot.style.left = stringX[noteData.s] + '%'; 
+                    dot.style.top = 'calc(' + ((noteData.f * 100 / fretsCount) - 100/(fretsCount*2)) + '%)';
+                    dot.innerText = noteData.n; 
+                    dot.onclick = () => playTone(freq);
+                    fbElement.appendChild(dot);
+                }
+                // Auto play arpeggio
+                setTimeout(() => playTone(freq), index * 200);
+            });
+        }
+
+        // --- 4. CHROMATIC TUNER LOGIC (Autocorrelation) ---
+        let stream = null; let analyser = null; let tunerAnim = null;
+        const chromaticNoteNames = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B'];
+
+        async function startTuner() {
+            try {
+                if(audioCtx.state === 'suspended') audioCtx.resume();
+                stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const source = audioCtx.createMediaStreamSource(stream);
+                analyser = audioCtx.createAnalyser();
+                analyser.fftSize = 2048; source.connect(analyser);
+                
+                document.getElementById('tuner-instruction').innerText = "รับเสียงไมค์แล้ว ดีดสายกีตาร์ได้เลยครับ...";
+                document.getElementById('tuner-instruction').style.color = "var(--success)";
+                updateTuner();
+            } catch (e) {
+                alert("กรุณาอนุญาตการเข้าถึงไมโครโฟนเพื่อใช้งาน Tuner ครับ");
+                document.getElementById('tuner-instruction').innerText = "ถูกปฏิเสธการเข้าถึงไมโครโฟน";
+                document.getElementById('tuner-instruction').style.color = "var(--danger)";
+            }
+        }
+
+        function stopTuner() {
+
+
+            if(stream) stream.getTracks().forEach(t => t.stop());
+            cancelAnimationFrame(tunerAnim);
+            document.getElementById('detected-freq').innerText = "0.00 Hz";
+            document.getElementById('detected-note').innerText = "-";
+            document.getElementById('detected-octave').innerText = "";
+            document.getElementById('cents-display').innerText = "0 Cents";
+            document.getElementById('cents-display').style.background = "#f1f5f9";
+            document.getElementById('cents-display').style.color = "black";
+            
+
+            let needle = document.getElementById('tuner-needle');
+            needle.style.transform = "rotate(0deg)";
+            needle.style.backgroundColor = "#cbd5e1";
+
+            
+            document.getElementById('tuner-instruction').innerText = "เครื่องตั้งสายปิดการทำงาน";
+            document.getElementById('tuner-instruction').style.color = "gray";
+        }
+
+
+        // แม่นยำกว่า Zero-crossing
+        function autoCorrelate(buf, sampleRate) {
+            let SIZE = buf.length; let rms = 0;
+            for (let i = 0; i < SIZE; i++) rms += buf[i] * buf[i];
+            rms = Math.sqrt(rms / SIZE);
+            if (rms < 0.01) return -1; // เสียงเบาไป ข้ามการคำนวณ
+
+            let r1 = 0, r2 = SIZE - 1, thres = 0.2;
+            for (let i = 0; i < SIZE / 2; i++) if (Math.abs(buf[i]) < thres) { r1 = i; break; }
+            for (let i = 1; i < SIZE / 2; i++) if (Math.abs(buf[SIZE - i]) < thres) { r2 = SIZE - i; break; }
+
+            buf = buf.slice(r1, r2); SIZE = buf.length;
+            let c = new Array(SIZE).fill(0);
+            for (let i = 0; i < SIZE; i++) for (let j = 0; j < SIZE - i; j++) c[i] = c[i] + buf[j] * buf[j + i];
+
+            let d = 0; while (c[d] > c[d + 1]) d++;
+            let maxval = -1, maxpos = -1;
+            for (let i = d; i < SIZE; i++) { if (c[i] > maxval) { maxval = c[i]; maxpos = i; } }
+            
+            let T0 = maxpos;
+            return sampleRate / T0;
+        }
+
+        function updateTuner() {
+            const data = new Float32Array(analyser.fftSize);
+            analyser.getFloatTimeDomainData(data);
+            let pitch = autoCorrelate(data, audioCtx.sampleRate);
+
+            if (pitch !== -1 && pitch > 20 && pitch < 2000) {
+                document.getElementById('detected-freq').innerText = pitch.toFixed(2) + " Hz";
+                
+                // หาโน้ตที่ใกล้เคียงที่สุดจากความถี่
+                let noteNum = 12 * (Math.log(pitch / 440) / Math.log(2));
+                let midiNote = Math.round(noteNum) + 69;
+                let targetFreq = 440 * Math.pow(2, (midiNote - 69) / 12);
+                
+                let noteName = chromaticNoteNames[midiNote % 12];
+                let octave = Math.floor(midiNote / 12) - 1;
+                
+                document.getElementById('detected-note').innerText = noteName;
+                document.getElementById('detected-octave').innerText = octave;
+
+                // คำนวณความเพี้ยน (Cents) ค่าระหว่าง -50 ถึง +50
+                let cents = Math.floor(1200 * Math.log(pitch / targetFreq) / Math.log(2));
+                let centsUI = document.getElementById('cents-display');
+                let instruction = document.getElementById('tuner-instruction');
+                
+                let sign = cents > 0 ? "+" : "";
+                centsUI.innerText = sign + cents + " Cents";
+                
+                // หมุนเข็ม (กางได้มากสุดฝั่งละ 90 องศา)
+                let rot = Math.max(-90, Math.min(90, cents * 1.8)); 
+                let needle = document.getElementById('tuner-needle');
+                needle.style.transform = `rotate(${rot}deg)`;
+                
+                // เปลี่ยนสีตามความแม่นยำ
+                if (Math.abs(cents) <= 5) {
+                    // ตรง (In Tune)
+                    needle.style.backgroundColor = "var(--success)";
+                    centsUI.style.background = "var(--success)"; centsUI.style.color = "white";
+                    instruction.innerText = "⭐ ตรงแล้ว! (In Tune)";
+                    instruction.style.color = "var(--success)";
+                } else if (cents < -5) {
+                    // ต่ำไป (Flat)
+                    needle.style.backgroundColor = "var(--danger)";
+                    centsUI.style.background = "#fee2e2"; centsUI.style.color = "var(--danger)";
+                    instruction.innerText = "ขันสายขึ้นอีกนิด (Tune Up / Flat)";
+                    instruction.style.color = "var(--danger)";
+                } else {
+                    // สูงไป (Sharp)
+                    needle.style.backgroundColor = "var(--warning)";
+                    centsUI.style.background = "#fef3c7"; centsUI.style.color = "var(--warning)";
+                    instruction.innerText = "หย่อนสายลงหน่อย (Tune Down / Sharp)";
+                    instruction.style.color = "var(--warning)";
+                }
+            }
+            tunerAnim = requestAnimationFrame(updateTuner);
+        }
+
+        // --- 5. NOTE GUESSING GAME ---
+        const gameNotes = [
+            { name: 'C', freq: 261.63, top: 110, ledger: true }, 
+            { name: 'D', freq: 293.66, top: 100, ledger: false }, 
+            { name: 'E', freq: 329.63, top: 90, ledger: false },  
+            { name: 'F', freq: 349.23, top: 80, ledger: false },  
+            { name: 'G', freq: 392.00, top: 70, ledger: false },  
+            { name: 'A', freq: 440.00, top: 60, ledger: false },  
+            { name: 'B', freq: 493.88, top: 50, ledger: false },  
+            { name: 'C (สูง)', freq: 523.25, top: 40, ledger: false }, 
+            { name: 'D (สูง)', freq: 587.33, top: 30, ledger: false }, 
+            { name: 'E (สูง)', freq: 659.25, top: 20, ledger: false }, 
+            { name: 'F (สูง)', freq: 698.46, top: 10, ledger: false }, 
+            { name: 'G (สูง)', freq: 783.99, top: 0, ledger: false }   
+        ];
+        
+        let currentAns = null;
+
+        function startNewGameRound() {
+            const optDiv = document.getElementById('game-options');
+            optDiv.innerHTML = '';
+            document.getElementById('game-feedback').innerText = '';
+            
+            currentAns = gameNotes[Math.floor(Math.random() * gameNotes.length)];
+            
+            const noteHead = document.getElementById('game-note-head');
+            noteHead.style.top = currentAns.top + 'px';
+            
+            document.querySelectorAll('.ledger-temp').forEach(e=>e.remove());
+            if(currentAns.ledger) {
+                let led = document.createElement('div');
+                led.className = 'staff-line ledger-temp';
+                led.style.top = (currentAns.top + 8) + 'px'; 
+                led.style.width = '40px';
+                led.style.left = '50%';
+                led.style.transform = 'translateX(-50%)';
+                document.getElementById('staff-display').appendChild(led);
+            }
+
+            playTone(currentAns.freq, 'sine');
+
+            gameNotes.forEach(note => {
+                let btn = document.createElement('button');
+                btn.innerText = note.name;
+                btn.onclick = () => {
+                    playTone(note.freq, 'sine');
+                    const fb = document.getElementById('game-feedback');
+                    if(note.name === currentAns.name) {
+                        fb.innerText = "🎉 ถูกต้องครับ! เก่งมาก";
+                        fb.style.color = "#16a34a"; 
+                    } else {
+                        fb.innerText = "❌ ยังไม่ใช่นะครับ ลองฟังเสียงแล้วเลือกใหม่นะ";
+                        fb.style.color = "#ef4444"; 
+                    }
+                };
+                optDiv.appendChild(btn);
+            });
+        }
+    </script>
+</body>
+</html>
